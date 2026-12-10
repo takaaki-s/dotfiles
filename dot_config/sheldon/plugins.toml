@@ -33,9 +33,6 @@ github = "reegnz/jq-zsh-plugin"
 [plugins.z]
 github = "rupa/z"
 
-[plugins.zsh-abbr]
-github = "olets/zsh-abbr"
-
 # For example:
 #
 # [plugins.base16]

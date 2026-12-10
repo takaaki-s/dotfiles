@@ -1,9 +1,19 @@
-export PATH="$HOME/.local/bin:$PATH"
+# VS Code などが環境変数だけを取りに来たときは、重いプラグインを読まずに PATH だけ整えて抜ける。
+# zsh-abbr のジョブキュー待ちで 10 秒を超え、VS Code がシェル環境の解決を諦めて go などが見えなくなるため。
+if [[ -n $VSCODE_RESOLVING_ENVIRONMENT ]]; then
+  [ -f ~/.local/bin/mise ] && eval "$(~/.local/bin/mise activate zsh --shims)"
+  export PATH="$HOME/.local/bin:$PATH"
+  return
+fi
 
+
+eval "$(sheldon source)"
+
+# compinit は fpath が出揃った（sheldon で zsh-completions が追加された）後に 1 回だけ呼ぶ。
+# 呼ぶたびに fpath が違うと .zcompdump が毎回作り直されて遅くなるため。
 autoload -Uz compinit
 compinit
 
-eval "$(sheldon source)"
 source <(sheldon completions --shell zsh)
 
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
@@ -37,8 +47,8 @@ source <(mise completion zsh)
 
 if [ -f "$(which aws_completer)" ]; then
   autoload bashcompinit && bashcompinit
-  autoload -Uz compinit && compinit
 
   complete -C 'aws_completer' aws
 fi
 
+export PATH="$HOME/.local/bin:$PATH"
